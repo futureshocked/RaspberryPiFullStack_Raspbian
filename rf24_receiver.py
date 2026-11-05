@@ -12,11 +12,15 @@
 #
 # Script name: rf24_receiver.py
 
+# Requires the pyRF24 library (replaces the manually built RF24 and RF24Network bindings):
+#   pip install pyrf24
+# SPI must be enabled (sudo raspi-config > Interface Options > SPI).
+# The IFTTT key is read from the IFTTT_KEY environment variable.
+
 from __future__ import print_function
 import time
 from struct import *
-from RF24 import *
-from RF24Network import *
+from pyrf24 import RF24, RF24Network, RF24NetworkHeader
 
 import sqlite3
 import sys
@@ -58,9 +62,10 @@ pin = 7                     	## GPIO 7 connected is nRF24 CE
 GPIO.setmode(GPIO.BOARD)    	## Use BOARD pin numbering
 GPIO.setup(pin, GPIO.OUT)   	## Set pin 7 to OUTPUT
 
-# CE Pin, CSN Pin, SPI Speed
-
-radio = RF24(RPI_V2_GPIO_P1_26, RPI_V2_GPIO_P1_24, BCM2835_SPI_SPEED_8MHZ)
+# pyRF24 uses the Linux SPIDEV driver, so the constructor takes the CE GPIO number
+# and the SPI chip select number (not a speed constant).
+# CE on GPIO22 (physical pin 15), CSN on CE0 (GPIO8, /dev/spidev0.0)
+radio = RF24(22, 0)
 network = RF24Network(radio)
 
 # millis = lambda: int(round(time.time() * 1000))
@@ -69,9 +74,11 @@ octlit = lambda n: int(n, 8)
 # Address of our node in Octal format (01, 021, etc)
 this_node = octlit("00")
 
-radio.begin()
+if not radio.begin():
+    raise RuntimeError("The nRF24L01 radio is not responding. Check the wiring and that SPI is enabled.")
 time.sleep(0.1)
-network.begin(90, this_node)  # channel 90
+radio.channel = 90
+network.begin(this_node)
 radio.printDetails()
 packets_sent = 0
 last_sent = 0
@@ -104,7 +111,8 @@ while 1:
             temperature = float(values[1][0:5])
             humidity    = float(values[0][0:5])
             log_values(header.from_node, temperature, humidity)
-        except:
+        except Exception as error:
+            print('Error: ', error)
             print("Unable to process the data received from node ", header.from_node, ". Data: ", values )
 
         print("---------")

@@ -24,6 +24,7 @@ D17: Data pin for sensor
 Command line terminal
 Simple text editor
 Libraries:
+import os
 import sqlite3
 import sys
 import Adafruit_DHT
@@ -84,7 +85,7 @@ def email_alert(device_id, temp, hum):
     report["value1"] = device_id
     report["value2"] = round(temp,2)
     report["value3"] = round(hum,2)
-    requests.post("https://maker.ifttt.com/trigger/RPiFS_report/with/key/hxHjeWBmcmtmMLmbXKuYBBawyIsYu_IjKEKbGHDsIzj", data=report)
+    requests.post("https://maker.ifttt.com/trigger/RPiFS_report/with/key/" + os.environ["IFTTT_KEY"], data=report)
 
 GPIO.setwarnings(False)
 pin = 7                     	## We're working with pin 7

@@ -74,7 +74,7 @@ def email_alert(device_id, temp, hum):
     report["value1"] = device_id
     report["value2"] = temp
     report["value3"] = hum
-    requests.post("https://maker.ifttt.com/trigger/RPiFS_report/with/key/goXeg0lGQxyRfD7FnHguUl7f2GHrAgEacnwB5z_q_G3", data=report)
+    requests.post("https://maker.ifttt.com/trigger/RPiFS_report/with/key/" + os.environ["IFTTT_KEY"], data=report)
 
 GPIO.setwarnings(False)
 pin = 7                     	## We're working with pin 7

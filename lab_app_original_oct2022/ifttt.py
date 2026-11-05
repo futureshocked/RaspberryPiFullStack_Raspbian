@@ -1,3 +1,4 @@
+import os
 import requests
 
 def email_alert(first, second, third):
@@ -5,7 +6,7 @@ def email_alert(first, second, third):
     report["value1"] = first
     report["value2"] = second
     report["value3"] = third
-    requests.post("https://maker.ifttt.com/trigger/RPiFS_report/with/key/?????", data=report)    
+    requests.post("https://maker.ifttt.com/trigger/RPiFS_report/with/key/" + os.environ["IFTTT_KEY"], data=report)    
 
 print("Choose your first string.")
 a = "one"

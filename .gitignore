@@ -1,0 +1,5 @@
+# Never commit credentials
+*secret*.json
+RpiFSv3*.json
+raspberry-pi-full-stack*.json
+.env
