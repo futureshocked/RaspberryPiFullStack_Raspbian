@@ -3,3 +3,5 @@
 RpiFSv3*.json
 raspberry-pi-full-stack*.json
 .env
+__pycache__/
+*.pyc
